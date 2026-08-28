@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后台 · 平台数据编辑</title>
+<style>
+  :root{--bg:#f5f7fa;--panel:#fff;--primary:#2f6fed;--primary-d:#1f4fb8;--text:#1f2733;--muted:#6b7785;--border:#e3e8ef;--border-strong:#cfd8e3;--shadow:0 1px 3px rgba(16,24,40,.06);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 18px 60px;}
+  h1{font-size:19px;margin:0 0 4px;}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:16px;}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px;}
+  .btn{height:36px;padding:0 16px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-weight:600;cursor:pointer;}
+  .btn:hover{background:var(--primary-d)}
+  .btn.ghost{background:#fff;color:var(--primary-d);border:1px solid var(--border-strong);}
+  .btn.danger{background:#fff;color:#c1440e;border:1px solid #f3c7b6;}
+  input,textarea,select{border:1px solid var(--border-strong);border-radius:7px;padding:7px 9px;font:13px/1.5 inherit;width:100%;}
+  textarea{resize:vertical;min-height:46px;}
+  /* login */
+  #login{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:50;}
+  #login .box{background:#fff;border-radius:14px;padding:26px;width:320px;box-shadow:0 10px 40px rgba(0,0,0,.2);}
+  #login h2{margin:0 0 12px;font-size:17px;}
+  #login input{height:40px;margin-bottom:12px;}
+  /* platform card */
+  details.pf{border:1px solid var(--border);border-radius:10px;margin-bottom:12px;background:#fff;overflow:hidden;}
+  details.pf>summary{cursor:pointer;padding:12px 14px;font-weight:700;background:#f7f9fc;display:flex;align-items:center;gap:10px;list-style:none;}
+  details.pf>summary::-webkit-details-marker{display:none}
+  .pf .meta{display:flex;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border);}
+  .pf .meta .f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);}
+  .pf .meta .f input{width:160px;}
+  .dimrow{display:grid;grid-template-columns:140px 64px 1fr;gap:10px;align-items:start;padding:9px 14px;border-bottom:1px solid #f0f3f8;}
+  .dimrow .dl{font-size:12px;color:#334155;padding-top:8px;font-weight:600;}
+  .dimrow .sc{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);}
+  .dimrow .sc input{width:100%;text-align:center;height:34px;}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2733;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;z-index:60;}
+  .toast.show{opacity:1;}
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+  .hint{font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="box">
+    <h2>后台登录</h2>
+    <div class="hint" style="margin-bottom:10px">请输入管理密码（来自部署环境变量 ADMIN_PWD）</div>
+    <input type="password" id="pwd" placeholder="管理密码">
+    <button class="btn" style="width:100%" id="loginBtn">进入</button>
+    <div id="loginErr" style="color:#c1440e;font-size:12px;margin-top:8px"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <h1>平台数据编辑后台</h1>
+  <div class="sub">可在线修改 11 个平台的 26 维数据，保存后前台立即生效。分类维度（出口赛道/买家类型/内容玩法）评分留空即可。</div>
+  <div class="bar">
+    <button class="btn" id="saveBtn">保存全部</button>
+    <button class="btn ghost" id="addBtn">新增平台</button>
+    <button class="btn ghost" id="reloadBtn">重新加载</button>
+    <span class="hint" id="status"></span>
+  </div>
+  <div id="list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let PWD='', DATA=null;
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function esc(t){return (t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+async function api(method, body){
+  const opt={method, headers:{'Content-Type':'application/json','x-admin-pwd':PWD}};
+  if(body) opt.body=JSON.stringify(body);
+  const r=await fetch('/api/admin',opt);
+  return r;
+}
+
+document.getElementById('loginBtn').onclick=async()=>{
+  PWD=document.getElementById('pwd').value;
+  const r=await api('GET');
+  if(r.status===401){document.getElementById('loginErr').textContent='密码错误';return;}
+  if(!r.ok){document.getElementById('loginErr').textContent='加载失败：'+r.status;return;}
+  DATA=await r.json();
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  render();
+};
+
+function render(){
+  const list=document.getElementById('list');
+  list.innerHTML='';
+  DATA.platforms.forEach((p,pi)=>{
+    const d=document.createElement('details');
+    d.className='pf'; if(pi===0) d.open=true;
+    let meta=`<div class="meta">
+      <div class="f">名称<input data-p="${pi}" data-k="name" value="${esc(p.name)}"></div>
+      <div class="f">赛道<input data-p="${pi}" data-k="track" value="${esc(p.track)}"></div>
+      <div class="f">图标<input data-p="${pi}" data-k="logo" value="${esc(p.logo||'')}" style="width:60px"></div>
+      <div class="f">更新月<input data-p="${pi}" data-k="updated" value="${esc(p.updated||'')}" style="width:100px"></div>
+      <div class="f" style="justify-content:flex-end"><button class="btn danger" data-del="${pi}">删除</button></div>
+    </div>`;
+    let rows='';
+    DATA.dimensions.forEach(dim=>{
+      const cell=(p.dims&&p.dims[dim.key])||{};
+      const val=cell.score==null?'':cell.score;
+      rows+=`<div class="dimrow">
+        <div class="dl">${esc(dim.label)}</div>
+        <div class="sc"><input type="number" min="1" max="5" step="1" data-p="${pi}" data-d="${dim.key}" data-t="score" value="${val}" placeholder="-"></div>
+        <textarea data-p="${pi}" data-d="${dim.key}" data-t="text" placeholder="填写该维度事实…">${esc(cell.text||'')}</textarea>
+      </div>`;
+    });
+    d.innerHTML=`<summary>${p.logo||''} ${esc(p.name)} <span style="color:var(--muted);font-weight:400;font-size:12px">(${esc(p.track)})</span></summary>${meta}${rows}`;
+    list.appendChild(d);
+  });
+  bindInputs();
+}
+
+function bindInputs(){
+  document.querySelectorAll('#list [data-k]').forEach(el=>{
+    el.oninput=()=>{ DATA.platforms[+el.dataset.p][el.dataset.k]=el.value; };
+  });
+  document.querySelectorAll('#list [data-d]').forEach(el=>{
+    el.oninput=()=>{
+      const p=DATA.platforms[+el.dataset.p];
+      p.dims=p.dims||{}; p.dims[el.dataset.d]=p.dims[el.dataset.d]||{};
+      if(el.dataset.t==='score'){
+        const v=el.value.trim();
+        p.dims[el.dataset.d].score = v==='' ? null : Math.max(1,Math.min(5,parseInt(v)||1));
+      } else { p.dims[el.dataset.d].text=el.value; }
+    };
+  });
+  document.querySelectorAll('#list [data-del]').forEach(el=>{
+    el.onclick=()=>{ if(confirm('确定删除该平台？')){ DATA.platforms.splice(+el.dataset.del,1); render(); } };
+  });
+}
+
+document.getElementById('saveBtn').onclick=async()=>{
+  document.getElementById('status').textContent='保存中…';
+  const r=await api('PUT', DATA);
+  const j=await r.json().catch(()=>({}));
+  document.getElementById('status').textContent = j.ok?'已保存 ✓':'保存失败：'+(j.error||r.status);
+  toast(j.ok?'已保存':'保存失败');
+};
+
+document.getElementById('addBtn').onclick=()=>{
+  const blank={id:'p'+Date.now(), name:'新平台', track:'B2C零售', logo:'🆕', updated:DATA.updated||'', dims:{}};
+  DATA.dimensions.forEach(d=> blank.dims[d.key]={score:null,text:''});
+  DATA.platforms.push(blank); render();
+};
+
+document.getElementById('reloadBtn').onclick=async()=>{
+  const r=await api('GET'); if(r.ok){DATA=await r.json(); render(); toast('已重新加载');}
+};
+</script>
+</body>
+</html>

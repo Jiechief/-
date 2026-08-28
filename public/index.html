@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外贸市场调研 · 出海建议平台</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#ffffff; --primary:#2f6fed; --primary-d:#1f4fb8;
+    --text:#1f2733; --muted:#6b7785; --border:#e3e8ef; --border-strong:#cfd8e3;
+    --green:#1a7f37; --yellow:#b58a00; --red:#c1440e; --chip:#eef3ff;
+    --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1320px;margin:0 auto;padding:20px 18px 60px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  header.top h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.3px;}
+  header.top .sub{color:var(--muted);font-size:12px;margin-top:2px;}
+  .badge{background:var(--chip);color:var(--primary-d);border:1px solid #d6e2ff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 16px;margin-bottom:16px;}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:12px;color:var(--muted);font-weight:600;}
+  input[type=text],select{height:38px;border:1px solid var(--border-strong);border-radius:8px;padding:0 12px;font-size:14px;background:#fff;color:var(--text);min-width:200px;}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,111,237,.12);}
+  .btn{height:38px;padding:0 18px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;}
+  .btn:hover{background:var(--primary-d);}
+  .btn:disabled{opacity:.6;cursor:wait;}
+  .btn.ghost{background:#fff;color:var(--primary-d);border:1px solid var(--border-strong);}
+
+  .top3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  .card .rank{position:absolute;top:10px;right:12px;font-size:12px;color:var(--muted);font-weight:700;}
+  .card .pname{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .card .track{font-size:12px;color:var(--muted);margin-top:2px;}
+  .card .score{margin-top:10px;display:flex;align-items:center;gap:8px;}
+  .bar{flex:1;height:8px;background:#eef1f6;border-radius:999px;overflow:hidden;}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#1a7f37);}
+  .card .scnum{font-weight:700;font-size:14px;color:var(--primary-d);}
+
+  .sec-title{font-size:15px;font-weight:700;margin:0 0 4px;}
+  .sec-sub{font-size:12px;color:var(--muted);margin:0 0 12px;}
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;}
+  table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13px;}
+  th,td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:10px 12px;vertical-align:top;text-align:left;}
+  thead th{position:sticky;top:0;background:#f7f9fc;z-index:3;}
+  .dimcol{position:sticky;left:0;background:#fbfcfe;z-index:2;min-width:150px;font-weight:700;color:var(--text);border-right:2px solid var(--border-strong);}
+  thead .dimcol{z-index:4;}
+  th.platform{background:#eef3ff;min-width:170px;}
+  th.platform .pname{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+  th.platform .composite{font-size:11px;color:var(--muted);margin-top:3px;}
+  .grp{background:#f0f3f8;font-weight:700;color:#334155;font-size:12px;letter-spacing:.5px;}
+  td .txt{color:#334155;}
+  .scorechip{display:inline-block;min-width:18px;text-align:center;font-size:11px;font-weight:700;color:#fff;border-radius:5px;padding:1px 5px;margin-right:6px;vertical-align:middle;}
+  .s5{background:var(--green)} .s4{background:#5aa700} .s3{background:var(--yellow)} .s2{background:#d97706} .s1{background:var(--red)}
+  .nullchip{display:inline-block;font-size:11px;color:var(--muted);margin-right:6px;}
+
+  .method{font-size:12px;color:var(--muted);background:#f8fafc;border:1px dashed var(--border-strong);border-radius:8px;padding:10px 12px;margin-top:10px;line-height:1.7;}
+  .method b{color:var(--text);}
+
+  .ai-box{white-space:pre-wrap;font-size:14px;line-height:1.8;color:#243042;background:#fbfdff;border:1px solid #dbe7ff;border-radius:10px;padding:16px;min-height:80px;}
+  .ai-box .placeholder{color:var(--muted);}
+  .ai-loading{color:var(--muted);}
+  .notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:10px;}
+
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px;line-height:1.8;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block;}
+  @media(max-width:760px){.top3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>外贸市场调研 · 出海建议平台</h1>
+      <div class="sub">11 个主流外贸平台 × 26 维度中性对比 ＋ 通义千问联网出海建议</div>
+    </div>
+    <span class="badge">数据打底 · AI 补新 · 不偏向任何一方</span>
+  </header>
+
+  <div class="panel">
+    <div class="controls">
+      <div class="field">
+        <label>产品 / 行业</label>
+        <input type="text" id="product" placeholder="如：户外折叠家具 / 蓝牙耳机 / 机械配件" />
+      </div>
+      <div class="field">
+        <label>卖家身份</label>
+        <select id="identity"></select>
+      </div>
+      <div class="field">
+        <label>赛道筛选</label>
+        <select id="trackFilter">
+          <option value="全部">全部赛道</option>
+          <option value="B2B批发">B2B 批发</option>
+          <option value="B2C零售">B2C 零售</option>
+          <option value="独立站">独立站</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>排序</label>
+        <select id="sortBy">
+          <option value="composite">按综合分（高→低）</option>
+          <option value="name">按名称</option>
+        </select>
+      </div>
+      <button class="btn" id="analyzeBtn">生成 AI 出海建议</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="sec-title">最适合你的 Top 3（按所选身份中性打分）</p>
+    <p class="sec-sub">综合分 0-100，基于 26 维内置数据按身份权重加权，规则透明可查。</p>
+    <div class="top3" id="top3"></div>
+    <div class="method" id="method"></div>
+    <div class="legend">
+      <span><i class="dot s5"></i>5 最有利</span>
+      <span><i class="dot s4"></i>4</span>
+      <span><i class="dot s3"></i>3 中性</span>
+      <span><i class="dot s2"></i>2</span>
+      <span><i class="dot s1"></i>1 最不利</span>
+      <span>灰色编号＝分类维度，不参与打分</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="sec-title">平台多维度对比表</p>
+    <p class="sec-sub">横向滑动查看全部 11 个平台；左侧维度列固定。</p>
+    <div class="table-scroll">
+      <table id="cmp"></table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="sec-title">AI 出海建议（通义千问 · 联网）</p>
+    <p class="sec-sub">基于内置对比库生成，并联网补充最新动态；不编造平台事实。</p>
+    <div class="ai-box" id="ai"><span class="placeholder">填写产品/行业并选择身份后，点击「生成 AI 出海建议」。</span></div>
+    <div id="aiNotice"></div>
+  </div>
+
+  <footer>
+    数据更新于 <span id="updated"></span> · 费用/政策请以平台官方最新公告为准，本平台仅供参考。<br>
+    后台编辑：<a href="/admin" style="color:var(--primary-d)">/admin</a>（需密码）
+  </footer>
+</div>
+
+<script>
+let DATA = null, META = null;
+
+function scoreColor(s){ if(s==null) return ''; return 's'+s; }
+function esc(t){ return (t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+async function load(identity){
+  const r = await fetch('/api/data?identity='+encodeURIComponent(identity));
+  const j = await r.json();
+  DATA = j; META = j;
+  document.getElementById('updated').textContent = (j.platforms[0]&&j.platforms[0].updated)||j.dimensions.length? '' : '';
+  render();
+}
+
+function visiblePlatforms(){
+  const track = document.getElementById('trackFilter').value;
+  const sort = document.getElementById('sortBy').value;
+  let ps = DATA.platforms.slice();
+  if(track!=='全部') ps = ps.filter(p=>p.track===track);
+  if(sort==='composite') ps.sort((a,b)=>b.composite-a.composite);
+  else ps.sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+  return ps;
+}
+
+function render(){
+  // identity options
+  const is = document.getElementById('identity');
+  if(!is.options.length){
+    DATA.identities.forEach(id=>{ const o=document.createElement('option'); o.value=id; o.textContent=id; is.appendChild(o); });
+  }
+  // top3
+  const t3 = document.getElementById('top3');
+  t3.innerHTML = DATA.top3.map((t,i)=>{
+    const p = DATA.platforms.find(x=>x.id===t.id);
+    return `<div class="card"><div class="rank">No.${i+1}</div>
+      <div class="pname">${p.logo||''} ${esc(p.name)}</div>
+      <div class="track">${esc(p.track)}</div>
+      <div class="score"><span class="scnum">${t.score}</span><span class="bar"><i style="width:${t.score}%"></i></span></div></div>`;
+  }).join('');
+  // methodology
+  const m = DATA.methodology;
+  document.getElementById('method').innerHTML =
+    `<b>评分规则：</b>${esc(m.scale)}<br><b>当前身份加权更高的维度：</b>${m.boostedDims.length?esc(m.boostedDims.join('、')):'（默认均等）'}<br><b>中立声明：</b>${esc(m.note)}`;
+
+  // table
+  const ps = visiblePlatforms();
+  const dims = DATA.dimensions;
+  let html = '<thead><tr><th class="dimcol">维度</th>';
+  ps.forEach(p=>{ html += `<th class="platform"><div class="pname">${p.logo||''} ${esc(p.name)}</div><div class="composite">综合分 ${p.composite}</div></th>`; });
+  html += '</tr></thead><tbody>';
+  let lastGroup='';
+  dims.forEach(d=>{
+    if(d.group!==lastGroup){ html += `<tr><td class="grp" colspan="${ps.length+1}">${esc(d.group)}</td></tr>`; lastGroup=d.group; }
+    html += `<tr><td class="dimcol">${esc(d.label)}</td>`;
+    ps.forEach(p=>{
+      const cell = p.dims && p.dims[d.key];
+      const s = cell? cell.score : null;
+      const chip = s==null? '<span class="nullchip">·</span>' : `<span class="scorechip ${scoreColor(s)}">${s}</span>`;
+      html += `<td><span class="txt">${chip}${esc(cell?cell.text:'')}</span></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('cmp').innerHTML = html;
+}
+
+document.getElementById('identity').addEventListener('change', e=>load(e.target.value));
+document.getElementById('trackFilter').addEventListener('change', render);
+document.getElementById('sortBy').addEventListener('change', render);
+
+document.getElementById('analyzeBtn').addEventListener('click', async ()=>{
+  const product = document.getElementById('product').value.trim();
+  const identity = document.getElementById('identity').value;
+  const btn = document.getElementById('analyzeBtn');
+  const box = document.getElementById('ai');
+  const notice = document.getElementById('aiNotice');
+  notice.innerHTML='';
+  if(!product){ box.innerHTML='<span class="placeholder">请先填写产品/行业。</span>'; return; }
+  btn.disabled=true; btn.textContent='生成中…';
+  box.innerHTML='<span class="ai-loading">正在调用通义千问联网分析，请稍候…</span>';
+  try{
+    const r = await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product,identity})});
+    const j = await r.json();
+    if(j.notice){ notice.innerHTML='<div class="notice">'+esc(j.notice)+'</div>'; }
+    box.textContent = j.suggestion || '（暂无建议返回）';
+  }catch(e){ box.textContent='请求失败：'+e.message; }
+  finally{ btn.disabled=false; btn.textContent='生成 AI 出海建议'; }
+});
+
+load('纯新手');
+</script>
+</body>
+</html>

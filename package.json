@@ -1,0 +1,12 @@
+{
+  "name": "trade-research-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "外贸市场调研与出海建议平台：11平台×26维中性对比 + 通义千问联网建议",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
